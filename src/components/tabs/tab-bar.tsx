@@ -441,8 +441,8 @@ export function TabBar({ groupId, maximizeControl = false }: TabBarProps) {
         {/* Maximize/restore, flush right like the file strip's own: the
           conversation column over the whole middle area with the file column
           hidden under it, and back. `mr-1.5` gives it the 6px inset from the
-           strip's right edge it has above and below. Shown while the pointer
-           is over the column (`ws-column-hover-reveal`). */}
+          strip's right edge it has above and below. Shown while the pointer
+          is over the column (`ws-column-hover-reveal`). */}
         {showMaximize && groupTabs.length > 0 && (
           <button
             type="button"
@@ -472,9 +472,7 @@ export function TabBar({ groupId, maximizeControl = false }: TabBarProps) {
   // Keep the history trigger outside the scrolling/reorderable tab list.
   return (
     <div className="flex h-full min-w-0 flex-1 items-stretch">
-      <div
-        className="flex h-full shrink-0 items-stretch pt-1.5 pl-2"
-      >
+      <div className="flex h-full shrink-0 items-stretch pt-1.5 pl-2">
         <ConversationHistoryMenu />
       </div>
       {strip}
