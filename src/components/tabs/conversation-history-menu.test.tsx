@@ -157,13 +157,15 @@ describe("ConversationHistoryMenu", () => {
     ).toHaveTextContent("17m")
   })
 
-  it("counts bound drafts and tabs in every split group as open", async () => {
+  it("counts bound drafts and tabs with an earlier agent in every split group as open", async () => {
     useTabStore.getState().openTab(1, 101, "codex", true)
     useTabStore.getState().openTab(1, 102, "codex", true)
     const tabs = useTabStore.getState().rawTabs
     useTabStore.setState({
       rawTabs: tabs.map((tab) =>
-        tab.conversationId === 101 ? { ...tab, id: "new-bound" } : tab
+        tab.conversationId === 101
+          ? { ...tab, id: "new-bound", agentType: "claude_code" }
+          : tab
       ),
       groupLayout: {
         type: "split",
@@ -175,8 +177,8 @@ describe("ConversationHistoryMenu", () => {
           { type: "group", id: "right" },
         ],
       },
-      groupOf: { "new-bound": "left", "conv-1-codex-102": "right" },
-      groupSelection: { left: "new-bound", right: "conv-1-codex-102" },
+      groupOf: { "new-bound": "left", "conv-102": "right" },
+      groupSelection: { left: "new-bound", right: "conv-102" },
     })
     renderHistory()
     await userEvent.click(historyButton())
@@ -186,12 +188,14 @@ describe("ConversationHistoryMenu", () => {
 
   it("opens a fixed tab in the active group without replacing an existing preview", async () => {
     useTabStore.getState().openTab(1, 101, "codex", false)
-    useTabStore
-      .getState()
-      .splitTab("conv-1-codex-101", "right", { move: false })
+    useTabStore.getState().splitTab("conv-101", "right", { move: false })
     useTabStore.getState().openTab(1, 103, "codex", false)
     const group =
       useTabStore.getState().groupOf[useTabStore.getState().activeTabId!]
+    expect(useTabStore.getState().groupOf["conv-101"]).not.toBe(group)
+    expect(
+      useTabStore.getState().rawTabs.find((tab) => tab.conversationId === 103)
+    ).toMatchObject({ isPinned: false })
     renderHistory()
     await userEvent.click(historyButton())
     await userEvent.click(screen.getByRole("menuitem", { name: /Session 102/ }))
@@ -202,11 +206,11 @@ describe("ConversationHistoryMenu", () => {
     expect(
       useTabStore.getState().rawTabs.find((tab) => tab.conversationId === 102)
     ).toMatchObject({ isPinned: true })
-    expect(useTabStore.getState().activeTabId).toBe("conv-1-codex-102")
-    expect(useTabStore.getState().groupOf["conv-1-codex-102"]).toBe(group)
+    expect(useTabStore.getState().activeTabId).toBe("conv-102")
+    expect(useTabStore.getState().groupOf["conv-102"]).toBe(group)
     await userEvent.click(historyButton())
     expect(screen.queryByText("Session 102")).not.toBeInTheDocument()
-    act(() => useTabStore.getState().closeTab("conv-1-codex-102"))
+    act(() => useTabStore.getState().closeTab("conv-102"))
     expect(screen.getByText("Session 102")).toBeInTheDocument()
   })
 

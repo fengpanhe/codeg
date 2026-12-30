@@ -53,7 +53,7 @@ export function ConversationHistoryMenu() {
     const openIds = new Set(
       tabs
         .filter((tab) => tab.folderId === scope)
-        .map((tab) => `${tab.agentType}:${tab.conversationId}`)
+        .map((tab) => tab.conversationId)
     )
     return conversations
       .filter(
@@ -61,7 +61,7 @@ export function ConversationHistoryMenu() {
           c.folder_id === scope &&
           c.kind !== "chat" &&
           c.parent_id == null &&
-          !openIds.has(`${c.agent_type}:${c.id}`)
+          !openIds.has(c.id)
       )
       .sort(compareByUpdatedAtDesc)
   }, [conversations, tabs, scope])
